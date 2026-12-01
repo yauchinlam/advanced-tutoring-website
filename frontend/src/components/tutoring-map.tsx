@@ -4,15 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import type { Map, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { tutoringLocations } from '@/lib/booking-config';
+import { formatMessage } from '@/lib/format-message';
+import type { BookingCopy } from '@/lib/i18n';
 
 const geoapifyKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY?.trim() ?? '';
 
 export default function TutoringMap({
   selectedId,
   onSelect,
+  copy,
 }: {
   selectedId: string;
   onSelect: (id: string) => void;
+  copy: BookingCopy;
 }) {
   const selected = tutoringLocations.find(
     (location) => location.id === selectedId,
@@ -20,11 +24,9 @@ export default function TutoringMap({
   const container = useRef<HTMLDivElement>(null);
   const markers = useRef<Marker[]>([]);
   const selection = useRef(selectedId);
-  const [status, setStatus] = useState(
-    geoapifyKey
-      ? 'Loading map...'
-      : 'Map unavailable. Please use the location selector below.',
-  );
+  const [status, setStatus] = useState<
+    'mapLoading' | 'mapUnavailable' | 'mapReady'
+  >(geoapifyKey ? 'mapLoading' : 'mapUnavailable');
 
   useEffect(() => {
     selection.current = selectedId;
@@ -44,8 +46,7 @@ export default function TutoringMap({
     let map: Map | undefined;
     let resize: ResizeObserver | undefined;
     const failed = () => {
-      if (!disposed)
-        setStatus('Map unavailable. Please use the location selector below.');
+      if (!disposed) setStatus('mapUnavailable');
     };
     const timeout = window.setTimeout(failed, 15000);
     import('maplibre-gl')
@@ -63,14 +64,22 @@ export default function TutoringMap({
           attributionControl: false,
           renderWorldCopies: false,
           cooperativeGestures: true,
+          locale: {
+            'AttributionControl.ToggleAttribution': copy.mapToggleAttribution,
+            'Map.Title': copy.mapAria,
+            'NavigationControl.ZoomIn': copy.mapZoomIn,
+            'NavigationControl.ZoomOut': copy.mapZoomOut,
+            'CooperativeGesturesHandler.WindowsHelpText': copy.mapCtrlToZoom,
+            'CooperativeGesturesHandler.MacHelpText': copy.mapCmdToZoom,
+            'CooperativeGesturesHandler.MobileHelpText': copy.mapTwoFingers,
+          },
         });
         map.addControl(new lib.AttributionControl({ compact: false }));
         map.addControl(new lib.NavigationControl({ showCompass: false }));
         map.on('error', failed);
         map.on('load', () => {
           window.clearTimeout(timeout);
-          if (!disposed)
-            setStatus('Select a marker or use the location selector below.');
+          if (!disposed) setStatus('mapReady');
         });
         const bounds = new lib.LngLatBounds();
         markers.current = tutoringLocations.map((location, index) => {
@@ -79,7 +88,10 @@ export default function TutoringMap({
           button.type = 'button';
           button.className = 'tutoring-marker';
           button.textContent = String(index + 1);
-          button.setAttribute('aria-label', `Select ${location.displayName}`);
+          button.setAttribute(
+            'aria-label',
+            formatMessage(copy.mapMarker, { location: location.displayName }),
+          );
           button.setAttribute(
             'aria-pressed',
             String(location.id === selection.current),
@@ -102,7 +114,7 @@ export default function TutoringMap({
       markers.current = [];
       map?.remove();
     };
-  }, [onSelect]);
+  }, [copy, onSelect]);
 
   return (
     <div className="tutoring-map-wrap">
@@ -111,28 +123,30 @@ export default function TutoringMap({
           className="tutoring-map"
           ref={container}
           role="region"
-          aria-label="Tutoring locations map"
+          aria-label={copy.mapLabel}
         />
       )}
-      <p role="status">{status}</p>
-      {selected && (!geoapifyKey || status.startsWith('Map unavailable.')) && (
+      <p role="status">{copy[status]}</p>
+      {selected && status === 'mapUnavailable' && (
         <p>
-          Public location: {selected.address}{' '}
+          {copy.publicLocation} {selected.address}{' '}
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            View {selected.displayName} on Google Maps (opens in a new tab)
+            {formatMessage(copy.mapExternalLink, {
+              location: selected.displayName,
+            })}
           </a>
         </p>
       )}
       {geoapifyKey && (
         <p className="map-credits">
-          <a href="https://www.geoapify.com/">Powered by Geoapify</a>
+          <a href="https://www.geoapify.com/">{copy.mapAttribution}</a>
           {' | '}
           <a href="https://www.openstreetmap.org/copyright">
-            © OpenStreetMap contributors
+            {copy.mapContributors}
           </a>
           {' | '}
           <a href="https://openmaptiles.org/">© OpenMapTiles</a>

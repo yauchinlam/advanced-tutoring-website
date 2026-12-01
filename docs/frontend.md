@@ -45,18 +45,18 @@ advanced-tutoring-website/
 
 | Location                          | Responsibility                                                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `frontend/src/app/layout.tsx`     | Root HTML language, shared styles, icons, skip link, and footer                                                   |
-| `frontend/src/app/page.tsx`       | Homepage content and Organization JSON-LD                                                                         |
-| `frontend/src/app/*/page.tsx`     | About, rates and FAQ, support, and booking pages                                                                  |
-| `frontend/src/app/not-found.tsx`  | Custom missing-page content                                                                                       |
+| `frontend/src/app/(english)/` and `frontend/src/app/es/` | English and Spanish App Router entries and root layouts |
+| `frontend/src/components/pages/` | Shared content layouts for the homepage, tutor profile, rates and FAQ, support, and booking |
+| `frontend/src/app/global-not-found.tsx` | Shared static 404 with client-side language selection |
 | `frontend/src/app/globals.css`    | Brand styles, page layouts, responsive adjustments, and focus states                                              |
 | `frontend/src/app/bootstrap.scss` | Selected Bootstrap components and complete utility API                                                            |
 | `frontend/src/components/`        | Branding, header, footer, FAQ controls, contact and booking links, closing section, location map, and structured data |
 | `frontend/src/lib/site-config.ts` | Typed public business details and service configuration                                                           |
-| `frontend/src/lib/page-data.json` | Page descriptions, titles, canonical URLs, and social metadata                                                    |
+| `frontend/src/lib/messages/{en,es}.json` | Website copy, accessible names, booking messages, and SEO copy |
+| `frontend/src/lib/routes.ts` and `frontend/src/app/sitemap.ts` | Public URL conventions and generated bilingual sitemap |
 | `frontend/src/lib/metadata.ts`    | Next.js metadata generation and booking indexing policy                                                           |
 | `frontend/src/lib/links.ts`       | URL validation and contact-link helpers                                                                           |
-| `frontend/public/`                | Files copied into the export, including icons, images, robots, sitemap, CNAME, and `.nojekyll`                    |
+| `frontend/public/`                | Files copied into the export, including icons, images, robots, CNAME, and `.nojekyll` |
 | `frontend/scripts/preview.mjs`    | Local server for reviewing the production export                                                                  |
 | `frontend/tests/`                 | Playwright tests and expected content data                                                                        |
 
@@ -64,23 +64,22 @@ advanced-tutoring-website/
 
 ## Pages and URLs
 
-| Source under `frontend/`     | Public URL        | Behavior                                                     |
-| ---------------------------- | ----------------- | ------------------------------------------------------------ |
-| `src/app/page.tsx`           | `/`               | Canonical homepage                                           |
-| `src/app/page.tsx`           | `/index.html`     | Compatible homepage alias, canonical points to `/`           |
-| `src/app/about/page.tsx`     | `/about.html`     | Tutor background and credentials                             |
-| `src/app/rates-faq/page.tsx` | `/rates-faq.html` | Rates, policies, and interactive FAQ                         |
-| `src/app/support/page.tsx`   | `/support.html`   | Support information and contact options                      |
-| `src/app/book/page.tsx`      | `/book.html`      | Location booking selector, excluded from indexing      |
-| `src/app/not-found.tsx`      | `404.html` export | Missing-page content, served with HTTP 404 for unknown paths |
+| English | Spanish | Content |
+| --- | --- | --- |
+| `/` | `/es/` | Homepage |
+| `/about.html` | `/es/about.html` | Tutor background and credentials |
+| `/rates-faq.html` | `/es/rates-faq.html` | Rates, policies, and interactive FAQ |
+| `/support.html` | `/es/support.html` | Support and contact |
+| `/book.html` | `/es/book.html` | Booking selector, excluded from indexing |
+| `/booking-rates.txt` | `/es/booking-rates.txt` | Plain-text rates |
 
-The dev-only rewrites in `next.config.mjs` make `.html` URLs resolve to App Router pages during development. Production navigation links to exported files directly. Internal homepage links use `/`.
+Production links target exported files directly. The Spanish home route at `src/app/es/index/page.tsx` emits `es/index.html`, which GitHub Pages serves at `/es/`. Both `index.html` aliases point to their directory URLs via canonical metadata. Development rewrites in `next.config.mjs` resolve both sets of public URLs. The GitHub Pages 404 is a single export with an English fallback. JavaScript uses the requested path to show the Spanish version for missing URLs under `/es/`.
 
 The booking page offers Online and In Person formats without redirecting automatically. Without JavaScript, the online option and support guidance remain available. See [location booking](booking.md) for configuration and map testing. FAQ groups allow one expanded answer per group; preserve question, answer, and group IDs when changing related content or links.
 
 ## Content, styles, and assets
 
-Change business details in `frontend/src/lib/site-config.ts`. Keep site descriptions consistent with visible services. Metadata and indexing rules are documented in [SEO and performance](seo-performance.md).
+Change business details in `frontend/src/lib/site-config.ts` and rates, locations, and booking URLs in `frontend/src/lib/booking-config.ts`. Update matching keys in `frontend/src/lib/messages/en.json` and `es.json` for copy changes. Preserve named placeholders such as `{code}` in both dictionaries. Spanish uses professional `tú` and Spain Spanish conventions while describing the actual U.S. service areas. See [SEO and performance](seo-performance.md) for metadata and indexing rules.
 
 Use `frontend/src/app/globals.css` for site styling. `bootstrap.scss` imports the Bootstrap components used by the site, including grids, cards, buttons, navigation, transitions, and accordions. Add the corresponding Sass import when introducing another Bootstrap component. Sass is a build dependency. Bootstrap 5.3 currently uses Sass imports that produce upstream deprecation warnings; the build still succeeds.
 
@@ -111,6 +110,7 @@ Playwright configuration lives in `frontend/playwright.config.ts`. All three pro
 | `site.spec.ts`                    | Exported page responses, headings and text, anchor IDs, metadata, links, brand image loading, overflow, visitor navigation, FAQ keyboard behavior, booking selection and no-JavaScript fallback, and custom 404 |
 | `booking-url.spec.ts`             | Direct unit checks for HTTPS and exact Calendly hostname validation                                                                                                                                            |
 | `seo.spec.ts`                     | Static metadata, canonical URLs, sitemap and robots, booking noindex, Organization JSON-LD, and image and stylesheet budgets                                                                                   |
+| `i18n.spec.ts` | Spanish routes, layout, metadata, language switching, booking, and 404 behavior |
 | `migration-baseline.json`         | Expected headings, paragraphs, and anchors used by content regression checks                                                                                                                                   |
 
 Despite its historical filename, `migration-baseline.json` remains active test data. Update expected content only for deliberate copy changes. It is not a migration task list.

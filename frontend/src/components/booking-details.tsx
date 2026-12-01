@@ -1,30 +1,46 @@
 import type { BookingOption } from '@/lib/booking-config';
+import { bookingRates, bookingText } from '@/lib/booking-copy';
+import type { BookingCopy } from '@/lib/i18n';
 import { getBookingUrl } from '@/lib/links';
+import { pagePath, type Locale } from '@/lib/routes';
+import { RichMessage } from './rich-message';
 
-export function BookingDetails({ option }: { option: BookingOption }) {
+export function BookingDetails({
+  option,
+  copy,
+  locale,
+}: {
+  option: BookingOption;
+  copy: BookingCopy;
+  locale: Locale;
+}) {
   const url = getBookingUrl(option.calendlyUrl);
-  const label = option.coordinates ? 'Book This Location' : 'Book Online';
+  const label = option.coordinates ? copy.bookThisLocation : copy.bookOnline;
+  const { address, hub, name } = bookingText(option, copy);
+  const { regular, promotional } = bookingRates(option, copy, locale);
   return (
     <article
       className="booking-details"
-      aria-label="Selected booking option"
+      aria-label={copy.detailsLabel}
       aria-live="polite"
     >
-      <p className="eyebrow">{option.hub}</p>
-      <h2>{option.displayName}</h2>
+      <p className="eyebrow">{hub}</p>
+      <h2>{name}</h2>
       <p>
-        {option.coordinates && 'Public location: '}
-        {option.address}
+        {option.coordinates && copy.publicLocation + ' '}
+        {address}
       </p>
-      <p>60-minute session</p>
+      <p>{copy.duration}</p>
       <p>
-        Regular rate: ${option.regularRate}/hour
+        {regular}
         <br />
-        <strong>Promotional rate: ${option.promotionalRate}/hour</strong>
+        <strong>{promotional}</strong>
       </p>
       <p>
-        Enter <strong>{option.coupon}</strong> during Calendly checkout to
-        receive the promotional rate. The discount is not applied automatically.
+        <RichMessage
+          message={copy.couponInstruction}
+          values={{ code: <strong>{option.coupon}</strong> }}
+        />
       </p>
       {url ? (
         <a className="btn btn-primary button" href={url}>
@@ -41,8 +57,16 @@ export function BookingDetails({ option }: { option: BookingOption }) {
             {label}
           </button>
           <p id="booking-unavailable" className="mt-3">
-            Booking for this option is not available yet. Please{' '}
-            <a href="/support.html#email-support">email support</a> for help.
+            <RichMessage
+              message={copy.unavailable}
+              values={{
+                support: (
+                  <a href={pagePath(locale, 'support') + '#email-support'}>
+                    {copy.emailSupport}
+                  </a>
+                ),
+              }}
+            />
           </p>
         </>
       )}

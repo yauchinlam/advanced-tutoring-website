@@ -107,7 +107,9 @@ test('sitemap includes only canonical indexable pages and robots allows crawling
   expect(response?.status()).toBe(200);
   const urls = await page.locator('loc').allTextContents();
   expect(urls.sort()).toEqual(
-    indexablePaths.map((path) => origin + path).sort(),
+    indexablePaths
+      .flatMap((path) => [origin + path, origin + '/es' + path])
+      .sort(),
   );
   for (const url of urls) {
     await page.goto(new URL(url).pathname);
@@ -148,7 +150,9 @@ for (const path of ['/book.html', '/rates-faq.html']) {
   }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
-    const rates = page.getByRole('region', { name: 'Tutoring rates by location' });
+    const rates = page.getByRole('region', {
+      name: 'Tutoring rates by location',
+    });
     await expect(rates.getByRole('listitem')).toHaveCount(5);
     await expect(
       rates.getByRole('link', { name: 'View tutoring rates as plain text' }),
@@ -156,7 +160,10 @@ for (const path of ['/book.html', '/rates-faq.html']) {
     await expect(rates).toContainText('Each session lasts 60 minutes.');
     for (const option of [onlineBooking, ...tutoringLocations]) {
       const item = rates.getByRole('listitem').filter({
-        has: page.getByRole('heading', { name: option.displayName, exact: true }),
+        has: page.getByRole('heading', {
+          name: option.displayName,
+          exact: true,
+        }),
       });
       await expect(item).toBeVisible();
       await expect(item).toContainText(option.address);
@@ -215,7 +222,10 @@ test('online offer matches Calendly across public pricing pages', async ({
       .getByRole('region', { name: 'Tutoring rates by location' })
       .getByRole('listitem')
       .filter({
-        has: page.getByRole('heading', { name: 'Online tutoring', exact: true }),
+        has: page.getByRole('heading', {
+          name: 'Online tutoring',
+          exact: true,
+        }),
       });
     await expect(online).toContainText('Regular rate: $90/hour');
     await expect(online).toContainText('Promotional rate: $50/hour');

@@ -661,6 +661,29 @@ footer {
 .nav-link {
   font-size: 0.85rem;
 }
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.language-switcher > * {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  font-size: 0.85rem;
+}
+.language-switcher [aria-current] {
+  border-radius: 0.25rem;
+  background: var(--soft);
+  color: var(--navy);
+  font-weight: 700;
+}
+:lang(es) .button,
+:lang(es) .subject,
+:lang(es) .booking-details {
+  overflow-wrap: anywhere;
+}
 .navbar-toggler {
   min-width: 48px;
   min-height: 48px;

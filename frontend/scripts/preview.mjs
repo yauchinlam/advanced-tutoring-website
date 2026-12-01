@@ -6,7 +6,7 @@ const root = resolve('out');
 const port = Number(process.env.PORT ?? 3000);
 const types = {
   '.html': 'text/html; charset=utf-8',
-  '.txt': 'text/plain',
+  '.txt': 'text/plain; charset=utf-8',
   '.css': 'text/css',
   '.js': 'text/javascript',
   '.mjs': 'text/javascript',
@@ -24,9 +24,12 @@ await stat(resolve(root, 'index.html')).catch(() => {
 });
 createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(
-      new URL(req.url, 'http://localhost').pathname,
-    );
+    const url = new URL(req.url, 'http://localhost');
+    const pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/es') {
+      res.writeHead(308, { Location: `/es/${url.search}` }).end();
+      return;
+    }
     const file = resolve(
       root,
       `.${pathname.endsWith('/') ? pathname + 'index.html' : pathname}`,
