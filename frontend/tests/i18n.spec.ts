@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const origin = 'https://elitelambdatutoring.com';
+const spanishShareImage = '/assets/social-preview-es.jpg';
 const pages = [
   ['/', 'Clases de matemáticas.'],
   ['/about.html', 'Conoce a Yauchin M. Lam'],
@@ -50,6 +51,14 @@ test('Spanish pages are fully exported with reciprocal metadata and fit the view
       'content',
       /clases individuales/,
     );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      origin + spanishShareImage,
+    );
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+      'content',
+      origin + spanishShareImage,
+    );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
@@ -64,6 +73,17 @@ test('Spanish pages are fully exported with reciprocal metadata and fit the view
       name: 'Yauchin M. Lam, profesor de matemáticas y física',
     }),
   ).toBeVisible();
+});
+
+test('the Spanish share card is publicly served as a JPEG', async ({
+  request,
+}) => {
+  const image = await request.get(spanishShareImage);
+  expect(image.ok()).toBeTruthy();
+  expect(image.headers()['content-type']).toBe('image/jpeg');
+  expect((await image.body()).subarray(0, 3)).toEqual(
+    Buffer.from([0xff, 0xd8, 0xff]),
+  );
 });
 
 test('language switcher keeps the page, query, and FAQ anchor in both directions', async ({

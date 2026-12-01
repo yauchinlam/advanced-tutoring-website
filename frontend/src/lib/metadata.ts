@@ -24,7 +24,9 @@ export const viewport: Viewport = { themeColor: '#751F30' };
 export function pageMetadata(key: Page, locale: Locale): Metadata {
   const { metadata } = getDictionary(locale);
   const page = metadata[key];
-  const image = key === 'index' ? images.home : images.default;
+  const shareImage = locale === 'es' ? images.spanish : images.home;
+  const useSquare = locale === 'en' && key !== 'index';
+  const image = useSquare ? images.default : shareImage;
   const en = siteOrigin + pagePath('en', key);
   const es = siteOrigin + pagePath('es', key);
   const canonical = locale === 'es' ? es : en;
@@ -49,7 +51,7 @@ export function pageMetadata(key: Page, locale: Locale): Metadata {
           width: image.width,
           height: image.height,
           alt: metadata.socialImageAlt,
-          type: key === 'index' ? 'image/jpeg' : 'image/png',
+          type: useSquare ? 'image/png' : 'image/jpeg',
         },
       ],
     },
@@ -59,7 +61,7 @@ export function pageMetadata(key: Page, locale: Locale): Metadata {
       description: page.description,
       images: [
         {
-          url: images.home.image,
+          url: shareImage.image,
           alt: metadata.socialImageAlt,
         },
       ],
