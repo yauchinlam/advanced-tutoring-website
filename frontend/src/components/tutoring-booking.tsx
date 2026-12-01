@@ -1,16 +1,20 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { onlineBooking, tutoringLocations } from '@/lib/booking-config';
+import type { BookingCopy } from '@/lib/i18n';
+import type { Locale } from '@/lib/routes';
 import { BookingDetails } from './booking-details';
 
-const TutoringMap = dynamic(() => import('./tutoring-map'), {
-  ssr: false,
-  loading: () => <p role="status">Loading map...</p>,
-});
+const TutoringMap = lazy(() => import('./tutoring-map'));
 
-export function TutoringBooking() {
+export function TutoringBooking({
+  locale,
+  copy,
+}: {
+  locale: Locale;
+  copy: BookingCopy;
+}) {
   const [mode, setMode] = useState('online');
   const [locationId, setLocationId] = useState<string>(tutoringLocations[0].id);
   const selected = tutoringLocations.find(
@@ -19,7 +23,7 @@ export function TutoringBooking() {
   return (
     <div className="tutoring-booking">
       <fieldset className="booking-modes">
-        <legend>Choose your session format</legend>
+        <legend>{copy.sessionFormat}</legend>
         {['online', 'in-person'].map((value) => (
           <label key={value}>
             <input
@@ -29,18 +33,21 @@ export function TutoringBooking() {
               checked={mode === value}
               onChange={() => setMode(value)}
             />{' '}
-            {value === 'online' ? 'Online' : 'In Person'}
+            {value === 'online' ? copy.online : copy.inPerson}
           </label>
         ))}
       </fieldset>
       {mode === 'in-person' && (
         <>
-          <p>
-            Sessions meet at the listed public locations. Airport names identify
-            nearby areas; sessions do not take place at airports.
-          </p>
-          <TutoringMap selectedId={locationId} onSelect={setLocationId} />
-          <label htmlFor="tutoring-location">Choose a public location</label>
+          <p>{copy.inPersonNotice}</p>
+          <Suspense fallback={<p role="status">{copy.mapLoading}</p>}>
+            <TutoringMap
+              copy={copy}
+              selectedId={locationId}
+              onSelect={setLocationId}
+            />
+          </Suspense>
+          <label htmlFor="tutoring-location">{copy.selectLocation}</label>
           <select
             id="tutoring-location"
             className="form-select mb-4"
@@ -55,7 +62,11 @@ export function TutoringBooking() {
           </select>
         </>
       )}
-      <BookingDetails option={mode === 'online' ? onlineBooking : selected} />
+      <BookingDetails
+        locale={locale}
+        copy={copy}
+        option={mode === 'online' ? onlineBooking : selected}
+      />
     </div>
   );
 }

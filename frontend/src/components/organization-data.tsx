@@ -1,8 +1,9 @@
 import { siteConfig } from '@/lib/site-config';
-import pages from '@/lib/page-data.json';
+import { getDictionary, type Locale } from '@/lib/i18n';
+import { siteOrigin } from '@/lib/routes';
 
-export function OrganizationData() {
-  const url = pages.index.canonical;
+export function OrganizationData({ locale }: { locale: Locale }) {
+  const url = siteOrigin + '/';
   const organization = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -10,7 +11,7 @@ export function OrganizationData() {
     name: siteConfig.businessName,
     url,
     logo: new URL('/assets/favicon.png', url).href,
-    description: pages.index.description,
+    description: getDictionary(locale).metadata.index.description,
     email: siteConfig.email,
   };
 

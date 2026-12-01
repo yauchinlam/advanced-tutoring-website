@@ -1,11 +1,24 @@
 import { siteConfig } from '@/lib/site-config';
+import { formatMessage } from '@/lib/format-message';
+import type { NavigationCopy } from '@/lib/i18n';
+import { pagePath, type Locale } from '@/lib/routes';
 
-export function Brand({ navbar = false }: { navbar?: boolean }) {
+export function Brand({
+  navbar = false,
+  locale,
+  copy,
+}: {
+  navbar?: boolean;
+  locale: Locale;
+  copy: Pick<NavigationCopy, 'brandHome' | 'subjects'>;
+}) {
   return (
     <a
       className={`brand${navbar ? ' navbar-brand' : ''}`}
-      href="/"
-      aria-label={`${siteConfig.businessName} home`}
+      href={pagePath(locale, 'index')}
+      aria-label={formatMessage(copy.brandHome, {
+        name: siteConfig.businessName,
+      })}
     >
       <img
         className="brand-mark"
@@ -17,7 +30,7 @@ export function Brand({ navbar = false }: { navbar?: boolean }) {
       />
       <span>
         <span data-business="businessName">{siteConfig.businessName}</span>
-        <small>MATHEMATICS &amp; PHYSICS</small>
+        <small>{copy.subjects}</small>
       </span>
     </a>
   );

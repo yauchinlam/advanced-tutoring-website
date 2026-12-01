@@ -1,7 +1,8 @@
+import { getDictionary, type Locale } from '@/lib/i18n';
 import { BookingLink } from './booking-link';
-import { siteConfig } from '@/lib/site-config';
 
-export function Closing() {
+export function Closing({ locale }: { locale: Locale }) {
+  const { closing: copy } = getDictionary(locale);
   return (
     <section
       className="container closing d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-4"
@@ -9,17 +10,15 @@ export function Closing() {
     >
       <div>
         <h2 id="closing-title">
-          Have a difficult course
+          {copy.haveADifficultCourse}
           <br />
-          or exam coming up?
+          {copy.orExamComingUp}
         </h2>
-        <p>
-          Whether you’re seeking help for yourself or your student, bring your
-          questions. We’ll start with what makes sense and build from there.
-        </p>
+        <p>{copy.whetherYoureSeekingHelp}</p>
       </div>
-      <BookingLink className="btn btn-primary button">
-        {siteConfig.primaryCta} <span aria-hidden="true">↗</span>
+      <BookingLink locale={locale} className="btn btn-primary button">
+        {getDictionary(locale).common.primaryCta}{' '}
+        <span aria-hidden="true">↗</span>
       </BookingLink>
     </section>
   );

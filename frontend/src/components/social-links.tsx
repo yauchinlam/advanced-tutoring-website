@@ -10,7 +10,7 @@ const labels: Record<string, string> = {
   youtube: 'YouTube',
 };
 
-export function SocialLinks() {
+export function SocialLinks({ label }: { label: string }) {
   const links = Object.entries(siteConfig.socialLinks).flatMap(
     ([key, value]) => {
       const href = httpsUrl(value);
@@ -19,7 +19,7 @@ export function SocialLinks() {
   );
   if (!links.length) return null;
   return (
-    <nav className="mb-4" aria-label="Social links">
+    <nav className="mb-4" aria-label={label}>
       <ul className="list-unstyled d-flex flex-wrap gap-3 mb-0">
         {links.map(({ key, href, label }) => (
           <li key={key}>
