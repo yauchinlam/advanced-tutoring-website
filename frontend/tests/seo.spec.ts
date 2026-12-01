@@ -205,6 +205,32 @@ test('public plain-text pricing is readable in a single crawler request', async 
   }
 });
 
+test('online offer matches Calendly across public pricing pages', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/book.html', '/rates-faq.html']) {
+    await page.goto(path);
+    const online = page
+      .getByRole('region', { name: 'Tutoring rates by location' })
+      .getByRole('listitem')
+      .filter({
+        has: page.getByRole('heading', { name: 'Online tutoring', exact: true }),
+      });
+    await expect(online).toContainText('Regular rate: $90/hour');
+    await expect(online).toContainText('Promotional rate: $50/hour');
+    await expect(online).toContainText('Coupon: ELTONLINE40');
+    await expect(page.getByRole('main')).not.toContainText('ELTONLINE15');
+  }
+  const rates = await request.get('/booking-rates.txt');
+  const online = (await rates.text())
+    .split('\n\n')
+    .find((entry) => entry.startsWith('Online tutoring\n'));
+  expect(online).toContain('Regular rate: $90/hour');
+  expect(online).toContain('Promotional rate: $50/hour');
+  expect(online).toContain('Calendly coupon: ELTONLINE40');
+});
+
 test('homepage contains public Organization data in static HTML', async ({
   page,
   request,

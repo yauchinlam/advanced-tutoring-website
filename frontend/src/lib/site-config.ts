@@ -22,7 +22,7 @@ export const siteConfig = {
   email: 'support@elitelambdatutoring.com',
   phone: '',
   rateText:
-    'The standard rate is $125 per hour for online and in-person tutoring. Save $45 online or $15 in person with the coupon for your session.',
+    'Online tutoring is $90 per hour, or $50 with coupon ELTONLINE40. In-person tutoring is $125 per hour. Save $15 in person with the coupon for your location.',
   copyrightYear: '2026',
   socialLinks: {
     linkedin: '',
