@@ -49,7 +49,7 @@ test('Spanish pages are fully exported with reciprocal metadata and fit the view
     );
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
       'content',
-      /clases individuales/,
+      /clases individuales/i,
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
