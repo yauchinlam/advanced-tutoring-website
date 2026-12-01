@@ -35,9 +35,9 @@ export const bookingOptions = {
     hub: 'Nationwide',
     address: 'Google Meet through Calendly',
     coordinates: null,
-    regularRate: 125,
-    promotionalRate: 80,
-    coupon: 'ELTONLINE15',
+    regularRate: 90,
+    promotionalRate: 50,
+    coupon: 'ELTONLINE40',
     calendlyUrl: `https://calendly.com/${CALENDLY_ACCOUNT}/private-tutoring`,
   },
   winchester: {
